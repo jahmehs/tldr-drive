@@ -7,14 +7,24 @@ A one-page phone web app that reads the day's **TLDR** and **Robinhood Snacks** 
 - **Pick what and how much.** Choose TLDR, Snacks or Both, then 1, 2 or 3 days. **New** plays the most recent days you haven't listened to yet. **Archive** replays any past date you pick.
 - **Listened days are tracked.** The line under the day buttons shows which days will play next, and the Archive date list marks days ✓ (finished) or ◐ (partly heard). A day counts as listened once every story from it has been heard or skipped. If you stop early, the rest is saved for next time.
 - **No repeats.** A story that shows up in several editions or on several days is merged and played once. Stories you've already heard in the last 14 days are left out.
-- **Skip** jumps to the next story right away. **Go deeper** opens the full article and gives you about 90 seconds more on it.
-- **Your skips teach it what you like.** Each story gets a category and a few tags, and your reactions are scored:
-  - Skip in the first third of a story: strong "not interested" (−1)
-  - Skip later in the story: mild "not interested" (−0.5)
-  - Hear the whole story: mild yes (+0.4)
-  - Go deeper: strong yes (+1.5)
+- **Four buttons while it plays.** None of them waste your time or tokens:
+  - **Interesting 👍:** tells the app you like this kind of story. The story keeps playing.
+  - **Boring 😴:** the opposite. The story keeps playing.
+  - **More later ⏳:** Claude starts reading the full article right away in the background, while the current story keeps playing. You get about 90 seconds more on it after the last story. If you end the drive early, it's saved for the next one.
+  - **Skip ⏭:** next story now.
 
-  Recent reactions count more; each one loses half its weight after 30 days. Stories you tend to skip move to the back. Settings → *What I've learned* shows the record and has a reset button.
+  A tap during the chime at the start of a story counts for the story that just ended.
+- **Your reactions teach it what you like.** Each story gets a category and a few tags, and gets one score:
+  - More later: +1.5
+  - Interesting: +1.2
+  - Heard it all: +0.4
+  - Skipped late: −0.5
+  - Skipped early: −1
+  - Boring: −1
+
+  Recent reactions count more; each one loses half its weight after 30 days. Stories like the ones you find boring move to the back. Settings → *What I've learned* shows the record and has a reset button.
+- **Each story says when it's from:** "Today", "Yesterday", "On Tuesday" (earlier this week), "Last week", "November 3", or "November 3, 2025" once it's a year old.
+- **Switching apps.** With the natural (OpenAI) voice, the briefing keeps playing in the background. Lock-screen play/pause and next work too. If iPhone stops the audio anyway, the briefing pauses with it: the timer stops, nothing is skipped, and it picks up where it left off when you come back or tap Resume. The phone's built-in voice can't play in the background on iPhone.
 - A soft two-note chime plays between stories.
 
 ## Where the news comes from

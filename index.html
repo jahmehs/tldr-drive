@@ -41,19 +41,26 @@
   .card .src { color:var(--muted); font-size:14px; }
   .bar { height:6px; background:#222831; border-radius:3px; overflow:hidden; }
   .bar i { display:block; height:100%; width:0; background:var(--accent); }
-  .big { flex:1; display:grid; grid-template-rows:1fr 1fr; gap:12px; min-height:340px; }
-  .big button { position:relative; overflow:hidden; border:0; border-radius:28px; font-size:38px; font-weight:750;
+  .big { flex:1; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:12px; min-height:340px; }
+  .big button { position:relative; overflow:hidden; border:0; border-radius:28px; font-size:25px; font-weight:750; padding:8px;
                 letter-spacing:.04em; color:#fffaf5; text-shadow:0 1px 12px rgba(0,0,0,.18);
                 transition:transform .12s ease, filter .12s ease; }
   .big button::before { content:""; position:absolute; inset:0; pointer-events:none;
                         background:radial-gradient(120% 80% at 18% 12%, rgba(255,255,255,.32), rgba(255,255,255,0) 55%),
                                    radial-gradient(90% 70% at 90% 100%, rgba(0,0,0,.18), rgba(0,0,0,0) 60%); }
   .big button:active { transform:scale(.975); filter:brightness(.94); }
-  #btnDeep { background:linear-gradient(150deg, #a8e0c4 0%, #6cc3a8 38%, #3f9c96 72%, #2e7488 100%);
-             box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 34px -14px rgba(63,156,150,.75); }
-  #btnSkip { background:linear-gradient(150deg, #f8c9a0 0%, #ef9f86 36%, #df7a7e 70%, #b85d7c 100%);
-             box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 34px -14px rgba(223,122,126,.75); }
-  .big button small { display:block; font-size:15px; font-weight:500; letter-spacing:.02em; opacity:.85; margin-top:6px; }
+  #btnLike  { background:linear-gradient(150deg, #a8e0c4 0%, #6cc3a8 38%, #3f9c96 72%, #2e7488 100%);
+              box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 34px -14px rgba(63,156,150,.75); }
+  #btnBore  { background:linear-gradient(150deg, #d3cdea 0%, #a39dcc 38%, #7b73ab 72%, #594f86 100%);
+              box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 34px -14px rgba(123,115,171,.75); }
+  #btnLater { background:linear-gradient(150deg, #f7e6a8 0%, #e9c56f 38%, #d09b46 72%, #a8702f 100%);
+              box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 34px -14px rgba(208,155,70,.75); }
+  #btnSkip  { background:linear-gradient(150deg, #f8c9a0 0%, #ef9f86 36%, #df7a7e 70%, #b85d7c 100%);
+              box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 34px -14px rgba(223,122,126,.75); }
+  .big button.on { box-shadow:inset 0 0 0 5px #fffaf5, 0 0 0 3px rgba(255,250,245,.25); filter:saturate(1.15) brightness(1.06); }
+  .big button .ic { display:block; font-size:30px; margin-bottom:4px; text-shadow:none; }
+  #pFlash { min-height:1.3em; text-align:center; color:var(--text); font-weight:600; transition:opacity .4s ease; }
+  .big button small { display:block; font-size:13px; font-weight:500; letter-spacing:.02em; opacity:.85; margin-top:6px; }
   .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .row button { height:64px; border-radius:16px; border:2px solid #2a313b; background:var(--panel); color:var(--text); font-size:20px; font-weight:600; }
   label { display:block; font-size:14px; color:var(--muted); margin-top:10px; }
@@ -125,9 +132,12 @@
   </div>
   <div class="status" id="pNote" style="font-size:13px;min-height:0"></div>
   <div class="big">
-    <button id="btnDeep">GO DEEPER<small>more of this kind of story</small></button>
-    <button id="btnSkip">SKIP ⏭<small>less of this kind of story</small></button>
+    <button id="btnLike"><span class="ic">👍</span>INTERESTING<small>more like this</small></button>
+    <button id="btnBore"><span class="ic">😴</span>BORING<small>less like this</small></button>
+    <button id="btnLater"><span class="ic">⏳</span>MORE LATER<small>deep dive at the end</small></button>
+    <button id="btnSkip"><span class="ic">⏭</span>SKIP<small>next story</small></button>
   </div>
+  <div id="pFlash"></div>
   <div class="row">
     <button id="btnPause">⏸ Pause</button>
     <button id="btnEnd">■ End</button>
@@ -172,7 +182,7 @@
   <button class="link" id="btnForget">Clear list of already-heard stories</button>
   <button class="link" id="btnForgetDays">Clear listened days</button>
   <h2 style="margin-top:18px">What I've learned from your skips</h2>
-  <p class="hint">Skipping early counts as "not interested"; finishing a story is a mild yes; Go deeper is a strong yes. Recent behaviour counts more (30-day half-life).</p>
+  <p class="hint">Interesting and More later count as yes; Boring and skipping early count as no; finishing a story is a mild yes. Recent behaviour counts more (30-day half-life).</p>
   <div id="tastes"></div>
   <button class="link" id="btnResetTastes">Reset learned preferences</button>
 </section>
@@ -1799,13 +1809,26 @@ const CATEGORIES = ["Markets & stocks", "Company earnings & strategy", "Economy 
   "Cloud & infrastructure", "Dev tools & programming", "Product management & design", "Big Tech business & leadership",
   "Startups & funding", "Science & health", "Crypto & fintech", "Consumer gadgets & EVs", "Other"];
 const HALF_LIFE = 30 * 864e5;
-// weights: skip in first third = -1, later skip = -0.5, heard it all = +0.4, go deeper = +1.5
-function learn(st, w) {
-  if (demo || !w) return;
-  const ev = store.get("events", []);
-  ev.push({ t: Date.now(), w, cat: st.category || "Other", tags: (st.tags || []).map(x => x.toLowerCase()), h: st.headline });
+// One signal per story, decided when the story is over (and re-decided if you tap a button just after it):
+// more later +1.5, interesting +1.2, heard it all +0.4, later skip -0.5, early skip -1, boring -1
+function storyWeight(st) {
+  if (st.later) return [1.5, "wanted more on"];
+  if (st.react === "like") return [1.2, "found interesting"];
+  if (st.react === "bore") return [-1, "found boring"];
+  if (st.skipped) return st.skipFrac < 0.35 ? [-1, "skipped early"] : [-0.5, "skipped"];
+  if (st.finished) return [0.4, "listened to"];
+  return [0, ""];
+}
+function learn(st) {
+  if (demo) return;
+  const [w, k] = storyWeight(st);
+  let ev = store.get("events", []);
+  if (st._ev) ev = ev.filter(e => e.id !== st._ev);                        // replace this story's earlier signal
+  st._ev = st._ev || (Date.now() + ":" + Math.random().toString(36).slice(2, 7));
+  if (w) ev.push({ id: st._ev, t: Date.now(), w, k, cat: st.category || "Other", tags: (st.tags || []).map(x => x.toLowerCase()), h: st.headline });
   store.set("events", ev.slice(-600));
-  (S.learned ||= []).push({ cat: st.category || "Other", w });
+  S.learned = (S.learned || []).filter(x => x.st !== st);
+  if (w) S.learned.push({ st, cat: st.category || "Other", w });
 }
 function tasteProfile() {
   const now = Date.now(), agg = {};
@@ -1824,9 +1847,9 @@ function tasteSummary() {
   const p = tasteProfile();
   const cats = Object.entries(p).filter(([k, a]) => k.startsWith("c:") && a.skips + a.deeps + a.heard >= 2)
     .sort((a, b) => b[1].aff - a[1].aff)
-    .map(([k, a]) => `- ${k.slice(2)}: went deeper ${a.deeps}x, listened ${a.heard}x, skipped ${a.skips}x → ${a.aff > 0.25 ? "LIKES" : a.aff < -0.25 ? "DISLIKES" : "neutral"}`);
+    .map(([k, a]) => `- ${k.slice(2)}: liked ${a.deeps}x, listened ${a.heard}x, skipped or bored ${a.skips}x → ${a.aff > 0.25 ? "LIKES" : a.aff < -0.25 ? "DISLIKES" : "neutral"}`);
   const recent = store.get("events", []).slice(-30).reverse()
-    .map(e => `- ${e.w < 0 ? "SKIPPED" : e.w > 1 ? "WENT DEEPER" : "listened"}: ${e.h} [${e.cat}]`);
+    .map(e => `- ${(e.k || (e.w < 0 ? "skipped" : e.w > 1 ? "wanted more on" : "listened to")).toUpperCase()}: ${e.h} [${e.cat}]`);
   if (!cats.length && !recent.length) return "(no history yet)";
   return "By category:\n" + (cats.join("\n") || "(not enough data)") + "\nMost recent reactions:\n" + recent.join("\n");
 }
@@ -1843,13 +1866,13 @@ function rerank(stories) {
 function renderTastes() {
   const p = tasteProfile();
   const rows = Object.entries(p).filter(([k]) => k.startsWith("c:")).sort((a, b) => b[1].aff - a[1].aff);
-  $("tastes").innerHTML = rows.length ? "" : '<p class="hint">Nothing yet. Skip and go deeper on a few drives and this fills in.</p>';
+  $("tastes").innerHTML = rows.length ? "" : '<p class="hint">Nothing yet. Use Interesting, Boring and Skip on a few drives and this fills in.</p>';
   for (const [k, a] of rows) {
     const v = Math.max(-1, Math.min(1, a.aff)), w = Math.abs(v) * 50;
     const div = document.createElement("div"); div.className = "taste";
     div.innerHTML = `<div></div><div class="t"><i style="left:${v < 0 ? 50 - w : 50}%;width:${w}%;background:${v < 0 ? "var(--skip)" : "var(--deep)"}"></i></div>`;
     div.firstChild.textContent = k.slice(2);
-    const sm = document.createElement("small"); sm.textContent = `${a.deeps} deeper · ${a.heard} heard · ${a.skips} skipped`;
+    const sm = document.createElement("small"); sm.textContent = `${a.deeps} liked · ${a.heard} heard · ${a.skips} skipped/boring`;
     div.firstChild.append(sm); $("tastes").append(div);
   }
 }
@@ -1898,9 +1921,10 @@ const audio = $("audio");
 let speakToken = 0;
 function stopSpeaking() {
   speakToken++;
-  audio.pause(); audio.onended = null;
+  ourPause = true; ourPauseAt = Date.now(); audio.pause(); ourPause = false; audio.onended = null;
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
+let ourPause = false, ourPauseAt = 0;
 function speak(clip) {   // resolves true when finished naturally, false if interrupted
   stopSpeaking();
   const my = speakToken;
@@ -1908,7 +1932,14 @@ function speak(clip) {   // resolves true when finished naturally, false if inte
     const done = ok => { if (my === speakToken) resolve(ok); else resolve(false); };
     if (clip.url) {
       audio.src = clip.url; audio.onended = () => done(true);
-      audio.play().catch(e => { console.warn(e); done(true); });
+      const go = () => audio.play().catch(e => {
+        // iPhone refused to play (usually: the app is in the background). Don't skip ahead silently:
+        // pause the briefing and try this clip again on Resume / when the app comes back.
+        console.warn("play blocked", e);
+        if (my !== speakToken) return;
+        if (S && !S.over) { systemPause(); S.retry = go; } else done(true);
+      });
+      go();
     } else {
       const u = new SpeechSynthesisUtterance(clip.text);
       u.rate = +cfg.speed; u.onend = () => done(true); u.onerror = () => done(true);
@@ -1922,7 +1953,25 @@ function interrupt() { stopSpeaking(); const rs = interruptResolvers; interruptR
 // soft two-note chime between stories (Web Audio, no file needed)
 let actx = null;
 function unlockChime() { try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} }
+// The chime is rendered once into a small WAV file and played like any other clip, so no timers are involved
+// (timers and Web Audio stop when the app is in the background; an <audio> element keeps going).
+let chimeUrl = null;
+function makeChime() {
+  const rate = 22050, len = Math.round(rate * 0.68), data = new Int16Array(len);
+  [[329.63, 0], [493.88, 0.11]].forEach(([f, d]) => {
+    for (let i = Math.round(d * rate); i < len; i++) {
+      const t = i / rate - d, env = t < 0.015 ? t / 0.015 : Math.exp(-(t - 0.015) * 16);
+      data[i] += Math.round(Math.sin(2 * Math.PI * f * t) * env * 0.09 * 32767);
+    }
+  });
+  const buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf), w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + len * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, len * 2, true);
+  new Int16Array(buf, 44).set(data);
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
 function chime() {
+  if (cfg.openai) return speak({ url: chimeUrl ||= makeChime() });   // natural-voice mode: everything goes through <audio>
   if (!actx) return Promise.resolve();
   const t = actx.currentTime + 0.02, out = actx.createGain();
   out.gain.value = 0.09; out.connect(actx.destination);
@@ -1954,6 +2003,28 @@ function setMedia(title) {
   if (!("mediaSession" in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "TLDR Drive", album: "Morning briefing" });
 }
+// lock-screen / Control Center buttons
+if ("mediaSession" in navigator) {
+  const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} };
+  h("play", () => { if (S && S.pausedAt) onPause(); });
+  h("pause", () => { if (S && !S.pausedAt) onPause(); });
+  h("nexttrack", () => onSkip());
+}
+// "Today", "Yesterday", "On Wednesday" (earlier this week), "Last week", "November 3", "November 3, 2025"
+function whenPhrase(date) {
+  if (!date) return "";
+  const d = new Date(date + "T12:00:00"), n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12);
+  const ago = Math.round((today - d) / 864e5);
+  if (ago <= 0) return "Today";
+  if (ago === 1) return "Yesterday";
+  const weekStart = new Date(today); weekStart.setDate(today.getDate() - (today.getDay() + 6) % 7);   // Monday
+  if (d >= weekStart) return "On " + d.toLocaleDateString("en-US", { weekday: "long" });
+  const lastWeekStart = new Date(weekStart); lastWeekStart.setDate(weekStart.getDate() - 7);
+  if (d >= lastWeekStart) return "Last week";
+  const oneYear = new Date(today); oneYear.setFullYear(today.getFullYear() - 1);
+  return d.toLocaleDateString("en-US", d > oneYear ? { month: "long", day: "numeric" } : { month: "long", day: "numeric", year: "numeric" });
+}
+const spoken = st => (st.date ? whenPhrase(st.date) + ", " : "") + st.brief;
 const joinWords = a => a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 
 async function start() {
@@ -1961,7 +2032,7 @@ async function start() {
   const archive = !demo && mode === "archive";
   // unlock audio on iOS while we still have the user's tap
   audio.src = SILENT; audio.play().catch(() => {});
-  unlockChime();
+  unlockChime(); if (!chimeUrl) chimeUrl = makeChime();
   if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
   try { S && S.wake?.release(); } catch {}
   let wake = null; try { wake = await navigator.wakeLock?.request("screen"); } catch {}
@@ -2001,16 +2072,16 @@ async function start() {
   $("pNote").textContent = (cfg.openai ? "" : "Using the phone's built-in voice. Add an OpenAI key in Settings for a natural voice.") +
     (failed.length ? ` Couldn't open ${failed.map(f => f.iss.name + " " + dayLabel(f.iss.date)).join(", ")}; it stays unlistened.` : "");
   S = { start: Date.now(), pausedTotal: 0, pausedAt: 0, wake, stories, days, issues, failed,
-        idx: -1, current: null, action: null, heard: [], skipped: [], cache: new Map(), over: false, archive };
+        idx: -1, current: null, prev: null, storyAt: 0, action: null, heard: [], skipped: [], later: [], cache: new Map(), over: false, archive };
   show("player");
   clearInterval(window._tick); window._tick = setInterval(tick, 500);
   run();
 }
 
-function prefetch(from) {           // keep the next 3 briefs synthesized ahead of time
-  for (let i = from; i < Math.min(from + 3, S.stories.length); i++) {
+function prefetch(from) {           // keep the next 5 briefs synthesized ahead of time
+  for (let i = from; i < Math.min(from + 5, S.stories.length); i++) {
     const st = S.stories[i];
-    if (!S.cache.has(i)) S.cache.set(i, synth(st.brief).catch(e => ({ text: st.brief, err: e })));
+    if (!S.cache.has(i)) S.cache.set(i, synth(spoken(st)).catch(e => ({ text: spoken(st), err: e })));
   }
 }
 
@@ -2019,82 +2090,153 @@ async function run() {
   const intro = (demo ? `This is the demo. ${n} stories. `
                  : S.archive ? `This is your archive briefing for ${when}. ${n} ${n === 1 ? "story" : "stories"}. `
                  : `Good morning. ${n} ${n === 1 ? "story" : "stories"} from ${when}. `) +
-                `Tap skip any time, or go deeper on anything you like.`;
+                `Tap interesting or boring to teach me what you like, skip to move on, or more later to hear more at the end.`;
   prefetch(0);
   card("Intro", "Your briefing", "");
   setMedia("Your briefing");
   await speak(await synth(intro).catch(() => ({ text: intro })));
 
+  // stories saved with "more later" on an earlier drive that ended before they played
+  const saved = demo ? [] : store.get("laterSaved", []);
+  if (saved.length) {
+    store.set("laterSaved", []);
+    S.later.push(...saved.map(x => ({ ...x, later: true, fromBefore: true })));
+  }
+
   for (let i = 0; i < n && !S.over; i++) {
     const st = S.stories[i];
+    S.prev = S.current; S.storyAt = Date.now();
     S.idx = i; S.current = st; S.action = null;
     prefetch(i + 1);
-    const where = (st.from || []).join(" + ") + (st.date ? ` · ${dayLabel(st.date)}` : "");
+    const where = (st.from || []).join(" + ") + (st.date ? ` \u00b7 ${dayLabel(st.date)}` : "");
     card(st.category || "Story", st.headline, where);
     $("pCount").textContent = `Story ${i + 1} of ${n}`;
+    showReact(st);
     setMedia(st.headline);
     await chime();
+    if (S.over) break;
+    if (S.action === "skip") {                      // skipped before it started
+      st.skipped = true; st.skipFrac = 0; S.skipped.push(st); S.heard.push(st); learn(st); continue;
+    }
     const clip = await S.cache.get(i);
     if (S.over) break;
-    const t0 = Date.now();
+    const t0 = Date.now(), pausedBefore = S.pausedTotal;
     const finished = await speak(clip);
-    const frac = (Date.now() - t0) / 1000 / estSec(st.brief);
+    st.skipFrac = (Date.now() - t0 - (S.pausedTotal - pausedBefore)) / 1000 / estSec(spoken(st));
     if (!S.heard.includes(st)) S.heard.push(st);
-    if (!finished && S.action === "skip") { learn(st, frac < 0.35 ? -1 : -0.5); S.skipped.push(st); continue; }
-    if (finished) { await waitBeat(2200); }                       // short window to press "go deeper" after a story ends
-    if (S.action === "deep") { learn(st, 1.5); await doDeep(st); }
-    else if (finished) learn(st, 0.4);
+    if (!finished && S.action === "skip") { st.skipped = true; S.skipped.push(st); }
+    else if (finished) st.finished = true;
+    learn(st);
   }
+  if (!S.over) await playLater();
   finish();
 }
-let beatResolve = null;
-function waitBeat(ms) { return new Promise(r => { beatResolve = r; setTimeout(() => { beatResolve = null; r(); }, ms); }); }
-
-async function doDeep(st) {
-  S.action = null;
-  card("Going deeper", st.headline, "Reading the full article…");
-  const filler = synth("Okay, going deeper. One moment.").catch(() => ({ text: "Okay, going deeper. One moment." }));
-  let script;
-  const job = (demo ? Promise.resolve(DEMO_DEEP(st)) : deepDive(st)).then(t => { script = t; return synth(t); });
-  await speak(await filler);
-  let clip;
-  if (S.over || S.action === "skip") return;
-  try { clip = await Promise.race([job, new Promise(r => skipWaiters.push(() => r(null)))]); }
-  catch (e) { clip = { text: "Sorry, I couldn't get more on that one. Moving on." }; }
-  if (!clip || S.over || S.action === "skip") return;
-  st.deep = script;
-  card("Deep dive", st.headline, "Skip to move on");
-  setMedia("Deep dive: " + st.headline);
-  await speak(clip);
+// "More later": the deep dive is written in the background as soon as you tap, then played after the last story.
+function startDeep(st) {
+  if (st.deepJob) return;
+  st.deepJob = (demo ? Promise.resolve(DEMO_DEEP(st)) : st.deepText ? Promise.resolve(st.deepText) : deepDive(st))
+    .then(t => { st.deepText = t; return synth("More on " + st.headline + ". " + t); })
+    .catch(e => { console.warn("deep dive failed", e); return null; });
 }
-
+async function playLater() {
+  const list = S.later.filter(st => st.later);
+  if (!list.length) return;
+  card("More later", `${list.length} ${list.length === 1 ? "story" : "stories"} you wanted more on`, "");
+  const intro = list.some(x => x.fromBefore) && !list.every(x => x.fromBefore) ? "Now, more on the stories you saved, including some from your last drive."
+              : list.every(x => x.fromBefore) ? "Before we finish, more on the stories you saved last time." : "Now, more on the stories you saved for later.";
+  await speak(await synth(intro).catch(() => ({ text: intro })));
+  for (const st of list) {
+    if (S.over) return;
+    startDeep(st);
+    S.current = null; S.inLater = st;
+    card("More on", st.headline, "Writing it now\u2026");
+    setMedia("More on: " + st.headline);
+    const clip = await Promise.race([st.deepJob, new Promise(r => skipWaiters.push(() => r("skip")))]);
+    if (S.over) return;
+    if (clip === "skip") { S.action = null; st.laterDone = true; continue; }
+    if (!clip) { st.laterDone = true; await speak({ text: "Sorry, I couldn't get more on " + st.headline + "." }); continue; }
+    card("More on", st.headline, "Skip to move on");
+    await chime();
+    st.deep = st.deepText;
+    await speak(clip);
+    st.laterDone = true; S.action = null;
+  }
+  S.inLater = null;
+}
+function flash(msg) {
+  const f = $("pFlash"); f.textContent = msg; f.style.opacity = 1;
+  clearTimeout(flash._t); flash._t = setTimeout(() => { f.style.opacity = 0; }, 2200);
+}
+function showReact(st) {
+  $("btnLike").classList.toggle("on", st?.react === "like");
+  $("btnBore").classList.toggle("on", st?.react === "bore");
+  $("btnLater").classList.toggle("on", !!st?.later);
+}
+// A tap in the first 2.5 s of a new story (while the chime plays) is about the story that just ended.
+function target() {
+  if (!S || S.over) return null;
+  if (S.prev && Date.now() - S.storyAt < 2500) return S.prev;
+  return S.current;
+}
+function onReact(kind) {
+  const st = target(); if (!st) return;
+  st.react = st.react === kind ? null : kind;
+  if (st.react === "bore" && st.later) { st.later = false; }
+  if (st.finished || st.skipped) learn(st);           // story already over: update its signal now
+  showReact(S.current === st ? st : null);
+  flash(st.react === "like" ? "\ud83d\udc4d Noted: interesting" : st.react === "bore" ? "\ud83d\ude34 Noted: boring" : "Cleared");
+}
+function onLater() {
+  const st = target(); if (!st) return;
+  st.later = !st.later;
+  if (st.later) { if (st.react === "bore") st.react = null; if (!S.later.includes(st)) S.later.push(st); startDeep(st); }
+  if (st.finished || st.skipped) learn(st);
+  showReact(S.current === st ? st : null);
+  flash(st.later ? "\u23f3 Saved: more on this at the end" : "Removed from later");
+}
 let skipWaiters = [];
 function onSkip() {
   if (!S || S.over) return;
   S.action = "skip";
   const w = skipWaiters; skipWaiters = []; w.forEach(f => f());
-  if (beatResolve) { const r = beatResolve; beatResolve = null; r(); }
+  if (S.pausedAt) { S.pausedTotal += Date.now() - S.pausedAt; S.pausedAt = 0; S.retry = null; $("btnPause").textContent = "\u23f8 Pause"; }
   interrupt();
 }
-function onDeep() {
-  if (!S || S.over || !S.current) return;
-  if (S.action === "deep") return;
-  S.action = "deep";
-  if (beatResolve) { const r = beatResolve; beatResolve = null; r(); }
-  interrupt();   // stop the brief now; the deep dive starts right away
-}
 function onPause() {
-  if (!S) return;
+  if (!S || S.over) return;
   if (S.pausedAt) {
     S.pausedTotal += Date.now() - S.pausedAt; S.pausedAt = 0;
-    if (audio.src && !audio.ended && audio.currentTime > 0) audio.play(); else if (window.speechSynthesis) speechSynthesis.resume();
-    $("btnPause").textContent = "⏸ Pause";
+    const retry = S.retry; S.retry = null;
+    if (retry) retry();
+    else if (audio.src && !audio.ended && audio.currentTime > 0) audio.play().catch(() => systemPause());
+    else if (window.speechSynthesis) speechSynthesis.resume();
+    $("btnPause").textContent = "\u23f8 Pause";
+    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
   } else {
     S.pausedAt = Date.now();
-    audio.pause(); if (window.speechSynthesis) speechSynthesis.pause();
-    $("btnPause").textContent = "▶ Resume";
+    ourPause = true; ourPauseAt = Date.now(); audio.pause(); ourPause = false;
+    if (window.speechSynthesis) speechSynthesis.pause();
+    $("btnPause").textContent = "\u25b6 Resume";
+    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
   }
 }
+// iPhone stopped the audio (app switched, call, Siri...): pause the briefing too, so the timer stops and nothing is skipped.
+function systemPause() {
+  if (!S || S.over || S.pausedAt) return;
+  onPause();
+  flash("Paused. Tap Resume to carry on.");
+}
+// (the "pause" event arrives a moment after audio.pause(), so ignore it for a second after the app paused on purpose)
+audio.addEventListener("pause", () => { if (Date.now() - ourPauseAt > 1000 && !audio.ended && S && !S.over && audio.currentTime > 0) systemPause(); });
+document.addEventListener("visibilitychange", () => {
+  if (!S || S.over) return;
+  if (document.hidden) {
+    // the phone's built-in voice can't keep talking in the background on iPhone; the natural voice usually can
+    if (!cfg.openai) systemPause();
+  } else if (S.pausedAt && S.retry) {
+    onPause();                                         // back in the app: pick up where it stopped
+  }
+});
 // An issue counts as listened when every story from it was heard or skipped. Returns the days that are now fully done / partly heard.
 function markListened(issues, failed, stories, heard) {
   const L = listened(), bad = new Set(failed.map(f => f.iss.id)), now = Date.now();
@@ -2115,6 +2257,12 @@ async function finish() {
   card("Done", "That's your briefing", "");
   if (!S.endedByUser) await speak(await synth(outro).catch(() => ({ text: outro })));
 
+  // "more later" stories that didn't get played: keep them for the next drive
+  if (!demo) {
+    const left = (S.later || []).filter(st => st.later && !st.laterDone)
+      .map(st => ({ headline: st.headline, brief: st.brief, url: st.url, from: st.from, category: st.category, tags: st.tags, deepText: st.deepText || "" }));
+    if (left.length) store.set("laterSaved", store.get("laterSaved", []).concat(left).slice(-10));
+  }
   // remember heard stories so they're never repeated
   const heard = store.get("heard", []).filter(h => Date.now() - h.t < 14 * 864e5);
   S.heard.forEach(s => heard.push({ title: s.headline, t: Date.now() }));
@@ -2139,14 +2287,17 @@ async function finish() {
     const li = document.createElement("li");
     const a = document.createElement(s.url ? "a" : "span");
     a.textContent = s.headline; if (s.url) { a.href = s.url; a.target = "_blank"; }
-    li.append(a, s.deep ? " (deep dive)" : S.skipped.includes(s) ? " (skipped)" : "");
+    li.append(a, [s.deep && "more", s.react === "like" && "interesting", s.react === "bore" && "boring", s.later && !s.laterDone && "saved for next time",
+                  S.skipped.includes(s) && "skipped"].filter(Boolean).map(x => " (" + x + ")").join(""));
     $("doneList").append(li);
   });
   show("done");
 }
 
 $("btnSkip").onclick = onSkip;
-$("btnDeep").onclick = onDeep;
+$("btnLike").onclick = () => onReact("like");
+$("btnBore").onclick = () => onReact("bore");
+$("btnLater").onclick = onLater;
 $("btnPause").onclick = onPause;
 $("btnEnd").onclick = () => { if (S) { S.endedByUser = true; finish(); } };
 let demoMode = false;
@@ -2156,13 +2307,13 @@ $("btnDemo").onclick = () => { demoMode = true; start(); };
 // ---------- demo data ----------
 const DEMO_STORIES = [
   { headline: "Demo: Open-weight model tops coding benchmark", category: "AI models & research", tags: ["coding"], score: 9, from: ["TLDR AI", "TLDR Dev"], url: "",
-    brief: "This is a demo story. A new open-weight model just topped a popular coding benchmark, and it showed up in both TLDR AI and TLDR Dev today, so it's merged into one story. Tap go deeper to hear more, or skip to move on." },
+    brief: "This is a demo story. A new open-weight model just topped a popular coding benchmark, and it showed up in both TLDR AI and TLDR Dev today, so it's merged into one story. Tap interesting, boring, or more later; the story keeps playing either way. Or tap skip to move on." },
   { headline: "Demo: Chipmaker announces new fab", category: "Chips & hardware", tags: ["fabs"], score: 7, from: ["TLDR"], url: "",
     brief: "Second demo story. A major chipmaker announced a new fabrication plant, aiming to start production in two years. Press skip now to see how quickly it jumps ahead." },
   { headline: "Demo: Browser adds built-in AI agent", category: "AI products & agents", tags: ["browsers"], score: 6, from: ["TLDR"], url: "",
     brief: "Third demo story. A popular browser added a built-in AI agent that can fill out forms and book things for you, with a confirmation step before anything is submitted." }
 ];
-const DEMO_DEEP = st => `Here's the deeper version of: ${st.headline}. In the real app, Claude opens the full article and gives you about ninety seconds on the key details, the numbers, who's involved, and why it matters. Press skip whenever you've heard enough.`;
+const DEMO_DEEP = st => `In the real app, Claude reads the full article as soon as you tap more later, and gives you about ninety seconds on it after the last story. Press skip whenever you've heard enough.`;
 
 // ---------- start up ----------
 renderDays();
